@@ -1,20 +1,124 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button>
+        <ion-icon name="today" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="app-title">
+      <span class="title-text">TODO app</span>
     </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="clearCompleted()">
+        <ion-icon name="trash" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="app-content">
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <!-- HLAVIČKA S DATEM -->
+  <div class="header-section">
+    <div class="date-card">
+      <div class="date-info">
+        <h1 class="current-date">{{ currentDate | date:'EEEE' }}</h1>
+        <p class="full-date">{{ currentDate | date:'d. MMMM yyyy' }}</p>
+      </div>
+      <div class="task-count">
+        <span class="count-number">{{ getTodoCount() }}</span>
+        <span class="count-label">úkolů</span>
+      </div>
+    </div>
   </div>
+
+  <!-- VSTUP PRO NOVÝ ÚKOL -->
+  <div class="input-section">
+    <div class="input-container">
+      <ion-input
+        [(ngModel)]="newTodoTitle"
+        placeholder="Přidat nový úkol..."
+        (keyup.enter)="addTodo()"
+        class="modern-input">
+      </ion-input>
+      <ion-button
+        fill="clear"
+        (click)="addTodo()"
+        [disabled]="!newTodoTitle.trim()"
+        class="add-button">
+        <ion-icon name="add-circle" color="primary"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- FILTRY -->
+  <div class="filter-section">
+    <ion-chip
+      [outline]="currentFilter !== 'all'"
+      (click)="setFilter('all')"
+      class="filter-chip">
+      <ion-label>Všechny</ion-label>
+    </ion-chip>
+
+    <ion-chip
+      [outline]="currentFilter !== 'active'"
+      (click)="setFilter('active')"
+      class="filter-chip">
+      <ion-label>Aktivní</ion-label>
+    </ion-chip>
+
+    <ion-chip
+      [outline]="currentFilter !== 'completed'"
+      (click)="setFilter('completed')"
+      class="filter-chip">
+      <ion-label>Hotové</ion-label>
+    </ion-chip>
+  </div>
+
+  <!-- SEZNAM ÚKOLŮ -->
+  <div class="tasks-section">
+    <ion-list lines="none" class="modern-list">
+      <ion-item-sliding *ngFor="let todo of todos" class="task-item">
+
+        <ion-item class="task-row" [class.completed-task]="todo.completed">
+          <ion-checkbox
+            slot="start"
+            [checked]="todo.completed"
+            (ionChange)="toggleTodo(todo.id)"
+            class="modern-checkbox">
+          </ion-checkbox>
+
+          <ion-label class="task-content">
+            <h3 class="task-title">{{ todo.title }}</h3>
+            <p class="task-time">{{ todo.createdAt | date:'HH:mm' }}</p>
+          </ion-label>
+
+          <div class="task-actions">
+            <ion-button fill="clear" size="small" (click)="deleteTodo(todo.id)" class="action-btn">
+              <ion-icon name="close" color="medium"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-item>
+
+      </ion-item-sliding>
+    </ion-list>
+  </div>
+
+  <!-- PRÁZDNÝ STAV -->
+  <div *ngIf="todos.length === 0" class="empty-section">
+    <div class="empty-illustration">
+      <ion-icon name="checkmark-done" class="empty-icon"></ion-icon>
+    </div>
+    <h2 class="empty-title">Žádné úkoly</h2>
+    <p class="empty-text" *ngIf="currentFilter === 'all'">
+      Přidejte svůj první úkol a začněte být produktivní!
+    </p>
+    <p class="empty-text" *ngIf="currentFilter === 'active'">
+      Všechny úkoly jsou hotové! Skvělá práce! 🎉
+    </p>
+    <p class="empty-text" *ngIf="currentFilter === 'completed'">
+      Zatím nemáte dokončené žádné úkoly.
+    </p>
+  </div>
+
 </ion-content>
