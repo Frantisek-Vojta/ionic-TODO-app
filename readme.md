@@ -33,10 +33,17 @@ cd ionic-todo-app
 npm install
 ```
 ### 4. Spusteni aplikace
+#### 4.1 local
 ```
 ionic serve
 ```
 Aplikace bude dostupna na: http://localhost:8100
+
+#### 4.2 Přes síť (mobil)
+```
+ionic serve --external
+```
+Aplikace bude dostupna na : http://[tvojeIP]:8100
 
 
 
